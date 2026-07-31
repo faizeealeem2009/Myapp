@@ -1,0 +1,19 @@
+{
+  "name": "Student Registration",
+  "short_name": "Registration",
+  "description": "Mobile and desktop student registration form with PDF download.",
+  "start_url": "./mobile_registration_form.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#edf4f7",
+  "theme_color": "#147d68",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

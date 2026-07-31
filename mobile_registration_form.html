@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Registration</title>
+  <meta name="theme-color" content="#147d68">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --ink: #183042;
+      --muted: #6b7c87;
+      --paper: #ffffff;
+      --surface: #edf4f7;
+      --line: #d6e2e7;
+      --accent: #147d68;
+      --accent-dark: #0d5b4b;
+      --danger: #b4233f;
+      --shadow: 0 18px 55px rgba(24, 48, 66, .14);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: linear-gradient(145deg, #dceef0 0%, #f7f4ec 100%);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .shell {
+      width: min(100% - 28px, 620px);
+      margin: 0 auto;
+      padding: 28px 0 42px;
+    }
+
+    .brand { margin: 8px 4px 20px; }
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--accent-dark);
+      font: 700 12px/1.2 Arial, sans-serif;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: clamp(30px, 8vw, 48px); line-height: 1; }
+    .intro { margin: 12px 0 0; color: var(--muted); font: 15px/1.5 Arial, sans-serif; }
+    .install-button {
+      display: none;
+      margin-top: 16px;
+      min-height: 42px;
+      padding: 0 16px;
+      border: 1px solid var(--accent);
+      border-radius: 9px;
+      color: var(--accent-dark);
+      background: rgba(255, 255, 255, .72);
+      font: 700 14px Arial, sans-serif;
+      cursor: pointer;
+    }
+    .install-button.visible { display: inline-block; }
+
+    .form-card {
+      padding: clamp(20px, 5vw, 34px);
+      border: 1px solid rgba(255, 255, 255, .8);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, .88);
+      box-shadow: var(--shadow);
+    }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 14px; }
+    .field { position: relative; }
+    .field.full { grid-column: 1 / -1; }
+    label {
+      display: block;
+      margin: 0 0 7px;
+      font: 700 13px/1.2 Arial, sans-serif;
+    }
+    input, select {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 13px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      color: var(--ink);
+      background: var(--paper);
+      font: 16px Arial, sans-serif;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(20, 125, 104, .12); }
+    .suggestions {
+      position: absolute;
+      z-index: 5;
+      top: 76px;
+      left: 0;
+      right: 0;
+      display: none;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: white;
+      box-shadow: 0 10px 25px rgba(24, 48, 66, .16);
+    }
+    .suggestions button {
+      display: block;
+      width: 100%;
+      padding: 11px 13px;
+      border: 0;
+      border-bottom: 1px solid #edf1f2;
+      color: var(--ink);
+      background: white;
+      text-align: left;
+      font: 15px Arial, sans-serif;
+    }
+    .suggestions button:last-child { border-bottom: 0; }
+    .suggestions button:hover, .suggestions button:focus { background: #eef8f5; }
+
+    fieldset { margin: 22px 0 0; padding: 0; border: 0; }
+    legend { margin-bottom: 10px; font: 700 13px Arial, sans-serif; }
+    .choices { display: flex; flex-wrap: wrap; gap: 10px; }
+    .choice { display: flex; align-items: center; gap: 7px; font: 15px Arial, sans-serif; }
+    .choice input { width: 18px; min-height: 18px; accent-color: var(--accent); }
+
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 28px; }
+    button.action {
+      min-height: 50px;
+      border: 0;
+      border-radius: 9px;
+      color: white;
+      background: var(--accent);
+      font: 700 15px Arial, sans-serif;
+      cursor: pointer;
+    }
+    button.action.secondary { color: var(--ink); background: #e5eef0; }
+    button.action:active { transform: translateY(1px); }
+    .error { min-height: 20px; margin: 14px 0 0; color: var(--danger); font: 14px Arial, sans-serif; }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      background: rgba(24, 48, 66, .42);
+    }
+    .modal.open { display: grid; }
+    .success-card {
+      width: min(100%, 380px);
+      padding: 30px 24px 24px;
+      border-radius: 18px;
+      background: white;
+      text-align: center;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, .22);
+      animation: pop .45s cubic-bezier(.2, .8, .2, 1);
+    }
+    .check {
+      width: 88px;
+      height: 88px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      background: #d9f3e9;
+      display: grid;
+      place-items: center;
+    }
+    .check::after {
+      content: "";
+      width: 24px;
+      height: 44px;
+      border-right: 7px solid var(--accent);
+      border-bottom: 7px solid var(--accent);
+      transform: rotate(45deg) translate(-4px, -5px) scale(0);
+      animation: tick .55s .2s forwards cubic-bezier(.2, .8, .2, 1);
+    }
+    .success-card h2 { margin: 0; font-size: 28px; }
+    .success-card p { margin: 8px 0 22px; color: var(--muted); font: 15px Arial, sans-serif; }
+    @keyframes pop { from { opacity: 0; transform: translateY(22px) scale(.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes tick { to { transform: rotate(45deg) translate(-4px, -5px) scale(1); } }
+
+    @media (max-width: 520px) {
+      .shell { width: min(100% - 20px, 620px); padding-top: 18px; }
+      .grid { grid-template-columns: 1fr; gap: 15px; }
+      .field.full { grid-column: auto; }
+      .actions { grid-template-columns: 1fr; }
+      .suggestions { top: 76px; }
+    }
+
+    @media print {
+      body { background: white; }
+      .shell { width: 100%; padding: 0; }
+      .brand { margin: 0 0 20px; }
+      .form-card { padding: 0; border: 0; box-shadow: none; }
+      .grid { display: block; }
+      .field { margin: 0 0 14px; }
+      .actions, .error, .suggestions, .modal, .eyebrow, .intro, .install-button { display: none !important; }
+      input, select { min-height: auto; border: 0; padding: 2px 0; background: white; box-shadow: none; }
+      input[type="password"] { color: transparent; border-bottom: 1px solid #999; }
+      #showPassword { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="brand">
+      <p class="eyebrow">Student records</p>
+      <h1>Registration</h1>
+      <p class="intro">Complete the form to add a new student record.</p>
+      <button class="install-button" id="installButton" type="button">Install app</button>
+    </header>
+
+    <form class="form-card" id="registrationForm" novalidate>
+      <div class="grid">
+        <div class="field">
+          <label for="firstName">First name</label>
+          <input id="firstName" autocomplete="given-name" required>
+          <div class="suggestions" id="firstNameSuggestions"></div>
+        </div>
+        <div class="field">
+          <label for="lastName">Last name</label>
+          <input id="lastName" autocomplete="family-name" required>
+          <div class="suggestions" id="lastNameSuggestions"></div>
+        </div>
+        <div class="field">
+          <label for="email">Email address</label>
+          <input id="email" type="email" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="mobile">Mobile number</label>
+          <input id="mobile" type="tel" inputmode="tel" autocomplete="tel" required>
+        </div>
+        <div class="field full">
+          <label for="address">Address</label>
+          <input id="address" autocomplete="street-address" required>
+          <div class="suggestions" id="addressSuggestions"></div>
+        </div>
+        <div class="field full">
+          <label for="city">City</label>
+          <input id="city" autocomplete="address-level2" required>
+          <div class="suggestions" id="citySuggestions"></div>
+        </div>
+        <div class="field">
+          <label for="gender">Gender</label>
+          <select id="gender" required>
+            <option value="">Select</option>
+            <option>Male</option>
+            <option>Female</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="hobbies">Hobbies</label>
+          <input id="hobbies" autocomplete="off" placeholder="Type your hobbies" required>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="new-password" required>
+        </div>
+        <div class="field">
+          <label for="confirmPassword">Confirm password</label>
+          <input id="confirmPassword" type="password" autocomplete="new-password" required>
+        </div>
+        <label class="choice full" for="showPassword">
+          <input id="showPassword" type="checkbox">
+          Show passwords
+        </label>
+      </div>
+      <p class="error" id="error" role="alert"></p>
+      <div class="actions">
+        <button class="action" type="submit">Save registration</button>
+        <button class="action secondary" type="button" id="downloadButton">Download PDF</button>
+      </div>
+    </form>
+  </main>
+
+  <div class="modal" id="successModal" role="dialog" aria-modal="true">
+    <section class="success-card">
+      <div class="check"></div>
+      <h2>Congratulations!</h2>
+      <p id="successText">Your registration was saved.</p>
+      <button class="action" type="button" id="closeSuccess">Continue</button>
+    </section>
+  </div>
+
+  <script>
+    const form = document.getElementById("registrationForm");
+    const error = document.getElementById("error");
+    const successModal = document.getElementById("successModal");
+    const successText = document.getElementById("successText");
+    const installButton = document.getElementById("installButton");
+    let installPrompt;
+
+    const storageKey = "student-registration-records";
+
+    function records() {
+      try { return JSON.parse(localStorage.getItem(storageKey)) || []; }
+      catch { return []; }
+    }
+
+    function downloadPdf() {
+      window.print();
+    }
+
+    function suggestionsFor(input, box, key) {
+      const query = input.value.trim().toLowerCase();
+      const values = [...new Set(records().map(record => record[key]).filter(Boolean))]
+        .filter(value => !query || value.toLowerCase().startsWith(query)).slice(0, 6);
+      box.innerHTML = "";
+      box.style.display = values.length ? "block" : "none";
+      values.forEach(value => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = value;
+        button.addEventListener("click", () => { input.value = value; box.style.display = "none"; });
+        box.appendChild(button);
+      });
+    }
+
+    [["firstName", "firstNameSuggestions", "First Name"], ["lastName", "lastNameSuggestions", "Last Name"],
+     ["address", "addressSuggestions", "Address"], ["city", "citySuggestions", "City"]].forEach(([inputId, boxId, key]) => {
+      const input = document.getElementById(inputId);
+      const box = document.getElementById(boxId);
+      input.addEventListener("input", () => suggestionsFor(input, box, key));
+      input.addEventListener("focus", () => suggestionsFor(input, box, key));
+      input.addEventListener("blur", () => setTimeout(() => { box.style.display = "none"; }, 150));
+    });
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      error.textContent = "";
+      const firstName = document.getElementById("firstName").value.trim();
+      const lastName = document.getElementById("lastName").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const mobile = document.getElementById("mobile").value.trim();
+      const address = document.getElementById("address").value.trim();
+      const city = document.getElementById("city").value.trim();
+      const gender = document.getElementById("gender").value;
+      const hobbies = document.getElementById("hobbies").value.trim();
+      const password = document.getElementById("password").value;
+      const confirmPassword = document.getElementById("confirmPassword").value;
+      const namePattern = /^[A-Za-z][A-Za-z '-]*$/;
+      const mobilePattern = /^\+?[0-9 ()-]{7,20}$/;
+
+      if (![firstName, lastName, email, mobile, address, city, hobbies, password, confirmPassword].every(Boolean)) error.textContent = "Please enter all required values.";
+      else if (!namePattern.test(firstName) || !namePattern.test(lastName) || !namePattern.test(city)) error.textContent = "Names and city may use letters, spaces, apostrophes, or hyphens only.";
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) error.textContent = "Please enter a valid email address.";
+      else if (!mobilePattern.test(mobile)) error.textContent = "Please enter a valid mobile number.";
+      else if (address.length < 5) error.textContent = "Address must contain at least 5 characters.";
+      else if (!gender) error.textContent = "Please select a gender.";
+      else if (!hobbies) error.textContent = "Please select at least one hobby.";
+      else if (password.length < 8 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/\d/.test(password)) error.textContent = "Password needs 8 characters, uppercase, lowercase, and a number.";
+      else if (password !== confirmPassword) error.textContent = "Passwords do not match.";
+      else {
+        const record = { "First Name": firstName, "Last Name": lastName, Email: email, Mobile: mobile, Gender: gender, Address: address, City: city, Hobbies: hobbies, Password: password };
+        localStorage.setItem(storageKey, JSON.stringify([...records(), record]));
+        successText.textContent = `Welcome, ${firstName}. Your registration is saved on this mobile.`;
+        successModal.classList.add("open");
+      }
+    });
+
+    document.getElementById("downloadButton").addEventListener("click", downloadPdf);
+    document.getElementById("closeSuccess").addEventListener("click", () => successModal.classList.remove("open"));
+    document.getElementById("showPassword").addEventListener("change", event => {
+      const inputType = event.target.checked ? "text" : "password";
+      document.getElementById("password").type = inputType;
+      document.getElementById("confirmPassword").type = inputType;
+    });
+
+    window.addEventListener("beforeinstallprompt", event => {
+      event.preventDefault();
+      installPrompt = event;
+      installButton.classList.add("visible");
+    });
+
+    installButton.addEventListener("click", async () => {
+      if (!installPrompt) return;
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+      installButton.classList.remove("visible");
+    });
+
+    window.addEventListener("appinstalled", () => {
+      installButton.classList.remove("visible");
+    });
+
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      navigator.serviceWorker.register("service-worker.js");
+    }
+  </script>
+</body>
+</html>

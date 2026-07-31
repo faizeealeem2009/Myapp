@@ -1,0 +1,38 @@
+Student Registration App - Install Guide
+========================================
+
+This is a PWA. The same app can be installed on a computer and a mobile phone.
+Data is saved on the device where the app is used, and the Download PDF button creates a PDF.
+
+Important:
+A PWA must be opened from HTTPS or localhost. Opening the HTML directly as file:// does not allow installation or offline service-worker setup.
+
+Computer:
+1. Upload these files to an HTTPS website, or open them through a local web server:
+   - mobile_registration_form.html
+   - manifest.webmanifest
+   - service-worker.js
+   - icon.svg
+2. Open the form in Chrome or Edge.
+3. Click Install app, or use the browser menu and choose Install app.
+4. The app will appear like a normal desktop application.
+
+Android:
+1. Open the HTTPS form URL in Chrome.
+2. Tap Install app when the button appears, or use Chrome menu > Add to Home screen.
+3. Open the new app icon from the phone home screen.
+
+iPhone/iPad:
+1. Open the HTTPS form URL in Safari.
+2. Tap Share.
+3. Choose Add to Home Screen.
+4. Open the new icon as an app.
+
+PDF:
+1. Enter the data and press Save registration.
+2. Press Download PDF.
+3. Choose Save as PDF in the print dialog.
+
+Storage:
+Data is saved locally on each device/browser. It is not sent to the computer or a server.
+Clearing browser/site data can remove saved suggestions and records from that device.
